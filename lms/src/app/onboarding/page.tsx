@@ -1,0 +1,109 @@
+import { prisma } from "@/lib/db";
+import { currentUser } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import OnboardingForm from "./_components/OnboardingForm";
+
+const OnboardingPage = async () => {
+  const user = await currentUser();
+
+  if (!user) {
+    redirect("/auth/sign-in");
+  }
+
+  try {
+    const data = await prisma.user.findUnique({
+      where: {
+        authId: user.id,
+      },
+    });
+
+    if (data) {
+      if (data.onBoarded) {
+        redirect("/dashboard");
+      }
+    } else {
+      await prisma.user.create({
+        data: {
+          authId: user.id,
+          email: user.emailAddresses[0].emailAddress,
+          name: user.fullName || user.firstName,
+          profilePic: user.imageUrl,
+        },
+      });
+    }
+  } catch (err) {
+    if (process.env.NODE_ENV !== "production") {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center p-8">
+          <div className="rounded-lg shadow-xl p-8 max-w-3xl w-full">
+            <h1 className="text-3xl font-bold mb-4 text-center">
+              Database connection failed
+            </h1>
+            <p className="text-base text-center text-gray-600">
+              Check your <strong>DATABASE_URL</strong> in <strong>.env.local</strong> and ensure your database is reachable.
+              If your password contains <strong>$</strong>, Next.js can expand it as an env var—URL-encode it (use <strong>%24</strong>) or escape it as <strong>\$</strong>.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    throw err;
+  }
+
+  const categories: string[] = [
+    "Web Development",
+    "Mobile App Development",
+    "Data Science",
+    "Machine Learning",
+    "Artificial Intelligence",
+    "Cloud Computing",
+    "Cybersecurity",
+    "DevOps",
+    "Blockchain",
+    "Digital Marketing",
+    "Graphic Design",
+    "UX/UI Design",
+    "Business Analytics",
+    "Project Management",
+    "Photography",
+    "Music Production",
+    "Language Learning",
+    "Personal Development",
+    "Fitness and Health",
+    "Cooking and Nutrition",
+  ];
+
+  const learningGoals: string[] = [
+    "Career Advancement",
+    "Personal Interest",
+    "Academic Requirements",
+    "Skill Development",
+    "Certification",
+    "Starting a Business",
+  ];
+  const roles: string[] = ["Student", "Teacher"];
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-8">
+      <div className=" rounded-lg shadow-xl p-8 max-w-3xl w-full">
+        <h1 className="text-4xl font-bold mb-6 text-center ">
+          Welcome to YourLMS, {user?.firstName}!
+        </h1>
+        <p className="text-lg mb-8 text-center text-gray-600">
+          Let&apos;s personalize your learning journey. Tell us a bit about
+          yourself and your goals.
+        </p>
+
+        <OnboardingForm
+          categories={categories}
+          learningGoals={learningGoals}
+          roles={roles}
+          id={user.id}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default OnboardingPage;
