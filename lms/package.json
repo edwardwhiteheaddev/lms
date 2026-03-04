@@ -41,7 +41,7 @@
     "@uploadthing/react": "^7.3.3",
     "axios": "^1.13.2",
     "canvas-confetti": "^1.9.4",
-    "ckeditor5": "^47.3.0",
+    "ckeditor5": "^47.6.0",
     "ckeditor5-premium-features": "^47.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
