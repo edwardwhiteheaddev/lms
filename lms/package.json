@@ -39,7 +39,7 @@
     "@tabler/icons-react": "^3.36.0",
     "@tanstack/react-table": "^8.21.3",
     "@uploadthing/react": "^7.3.3",
-    "axios": "^1.13.2",
+    "axios": "^1.13.5",
     "canvas-confetti": "^1.9.4",
     "ckeditor5": "^47.3.0",
     "ckeditor5-premium-features": "^47.3.0",
